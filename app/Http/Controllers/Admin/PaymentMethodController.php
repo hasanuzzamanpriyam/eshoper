@@ -28,7 +28,7 @@ class PaymentMethodController extends Controller
         $payment_gateways = Setting::whereIn('settings_type', ['payment_config'])->whereIn('key_name', Helpers::default_payment_gateways())->get();
 
         $payment_gateways = $payment_gateways->sortBy(function ($item) {
-            return count($item['live_values']);
+            return is_array($item['live_values']) ? count($item['live_values']) : 0;
         })->values()->all();
 
         $routes = config('addon_admin_routes');

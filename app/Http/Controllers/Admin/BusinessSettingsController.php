@@ -264,102 +264,105 @@ class BusinessSettingsController extends Controller
 
     public function updateInfo(Request $request)
     {
-        if ($request['email_verification'] == 1) {
-            $request['phone_verification'] = 0;
-        } elseif ($request['phone_verification'] == 1) {
-            $request['email_verification'] = 0;
+        $phone_verification = (int) $request->input('phone_verification', 0);
+        $email_verification = (int) $request->input('email_verification', 0);
+
+        if ($email_verification == 1) {
+            $phone_verification = 0;
+        } elseif ($phone_verification == 1) {
+            $email_verification = 0;
         }
 
         // comapny name
         BusinessSetting::updateOrInsert(['type' => 'company_name'], [
-            'value' => $request['company_name']
+            'value' => $request['company_name'] ?? ''
         ]);
 
         // company email
         BusinessSetting::updateOrInsert(['type' => 'company_email'], [
-            'value' => $request['company_email']
+            'value' => $request['company_email'] ?? ''
         ]);
 
         // company Phone
         BusinessSetting::updateOrInsert(['type' => 'company_phone'], [
-            'value' => $request['company_phone']
+            'value' => $request['company_phone'] ?? ''
         ]);
 
         //company copy right text
         BusinessSetting::updateOrInsert(['type' => 'company_copyright_text'], [
-            'value' => $request['company_copyright_text']
+            'value' => $request['company_copyright_text'] ?? ''
         ]);
 
         //company time zone
         BusinessSetting::updateOrInsert(['type' => 'timezone'], [
-            'value' => $request['timezone']
+            'value' => $request['timezone'] ?? ''
         ]);
 
         //country
         BusinessSetting::updateOrInsert(['type' => 'country_code'], [
-            'value' => $request['country']
+            'value' => $request['country'] ?? ''
         ]);
 
         //phone verification
         BusinessSetting::updateOrInsert(['type' => 'phone_verification'], [
-            'value' => $request['phone_verification']
+            'value' => $phone_verification
         ]);
 
         //email verification
         BusinessSetting::updateOrInsert(['type' => 'email_verification'], [
-            'value' => $request['email_verification']
+            'value' => $email_verification
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'forgot_password_verification'], [
-            'value' => $request['forgot_password_verification']
+            'value' => $request['forgot_password_verification'] ?? ($phone_verification ? 'phone' : 'email')
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'decimal_point_settings'], [
-            'value' => $request['decimal_point_settings']
+            'value' => $request['decimal_point_settings'] ?? 0
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'shop_address'], [
-            'value' => $request['shop_address']
+            'value' => $request['shop_address'] ?? ''
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'colors'], [
             'value' => json_encode([
-                'primary' => $request['primary'],
-                'secondary' => $request['secondary'],
+                'primary' => $request['primary'] ?? '#1455ac',
+                'secondary' => $request['secondary'] ?? '#000000',
                 'primary_light' => $request['primary_light'] ?? '#CFDFFB',
             ]),
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'default_location'], [
             'value' => json_encode([
-                    'lat' => $request['latitude'],
-                    'lng' => $request['longitude'],
+                    'lat' => $request['latitude'] ?? '23.8103',
+                    'lng' => $request['longitude'] ?? '90.4125',
                 ]),
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'system_default_currency'], [
-            'value' => $request['currency_id'],
+            'value' => $request['currency_id'] ?? 1,
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'currency_symbol_position'], [
-            'value' => $request['currency_symbol_position'],
+            'value' => $request['currency_symbol_position'] ?? 'left',
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'business_mode'], [
-            'value' => $request['business_mode'],
+            'value' => $request['business_mode'] ?? 'multi',
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'download_app_apple_stroe'], [
             'value' => json_encode([
                 'status' => $request['app_store_download_status'] ?? 0,
-                'link' => $request['app_store_download_url'],
+                'link' => $request['app_store_download_url'] ?? '',
             ]),
         ]);
 
         BusinessSetting::updateOrInsert(['type' => 'download_app_google_stroe'], [
             'value' => json_encode([
                 'status' => $request['play_store_download_status'] ?? 0,
-                'link' => $request['play_store_download_url'],
+                'link' => $request['play_store_download_url'] ?? '',
             ]),
         ]);
 

@@ -23,6 +23,9 @@ class NagadPaymentSeeder extends Seeder
                 'id' => Str::uuid(),
                 'key_name' => 'nagad',
                 'live_values' => json_encode([
+                    'gateway' => 'nagad',
+                    'mode' => 'test',
+                    'status' => 1,
                     'merchant_id' => env('NAGAD_MERCHANT_ID', ''),
                     'merchant_number' => env('NAGAD_MERCHANT_NUMBER', ''),
                     'public_key' => env('NAGAD_PUBLIC_KEY', ''),
@@ -30,6 +33,9 @@ class NagadPaymentSeeder extends Seeder
                     'callback_url' => route('nagad.callback'),
                 ]),
                 'test_values' => json_encode([
+                    'gateway' => 'nagad',
+                    'mode' => 'test',
+                    'status' => 1,
                     'merchant_id' => env('NAGAD_TEST_MERCHANT_ID', ''),
                     'merchant_number' => env('NAGAD_TEST_MERCHANT_NUMBER', ''),
                     'public_key' => env('NAGAD_TEST_PUBLIC_KEY', ''),

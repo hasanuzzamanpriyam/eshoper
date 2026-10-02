@@ -7066,4 +7066,8 @@
   'popup_image_removed_successfully' => 'Popup image removed successfully',
   'popup_Image_Link' => 'Popup Image Link',
   'paytic' => 'Paytic',
+  'Maintenance_Mode_on' => 'Maintenance Mode on',
+  'website_is_under_maintenance.' => 'Website is under maintenance.',
+  'please_come_back_later.' => 'Please come back later.',
+  'admin_password_updated_successfully' => 'Admin password updated successfully',
 );

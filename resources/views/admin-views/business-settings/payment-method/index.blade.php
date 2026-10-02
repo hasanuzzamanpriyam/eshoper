@@ -153,15 +153,8 @@
                                     <span class="text-uppercase">{{str_replace('_',' ',$payment->key_name)}}</span>
                                 </h5>
 
-                                @php($additional_data = $payment['additional_data'] != null ? json_decode($payment['additional_data']) : [])
-
-                                <?php
-                                    if ($additional_data != null){
-                                        $img_path = asset('storage/payment_modules/gateway_image/'. $additional_data->gateway_image ?? '');
-                                    }else{
-                                        $img_path = asset('assets/back-end/img/modal/payment-methods/'.$payment->key_name.'.png');
-                                    }
-                                ?>
+                                @php($additional_data = $payment['additional_data'] != null ? (is_string($payment['additional_data']) ? json_decode($payment['additional_data'], true) : (array)$payment['additional_data']) : [])
+                                @php($img_path = !empty($additional_data['gateway_image']) ? asset('storage/payment_modules/gateway_image/'. $additional_data['gateway_image']) : asset('assets/back-end/img/modal/payment-methods/'.$payment->key_name.'.png'))
 
                                 <label class="switcher show-status-text">
                                     <input class="switcher_input" type="checkbox" name="status" value="1"
@@ -179,14 +172,14 @@
                             <div class="card-body">
                                 <div class="payment--gateway-img">
                                     <img style="height: 80px" id="gateway_img{{$payment->key_name}}"
-                                         src="{{asset('storage/payment_modules/gateway_image')}}/{{$additional_data != null ? $additional_data->gateway_image : ''}}"
+                                         src="{{ $img_path }}"
                                          onerror="this.src='{{asset('assets/back-end/img/payment-gateway-placeholder.png')}}'"
                                          alt="public">
                                 </div>
 
                                 <input name="gateway" value="{{$payment->key_name}}" class="d-none">
 
-                                @php($mode=$payment->live_values['mode'])
+                                @php($mode = (is_array($payment->live_values) && isset($payment->live_values['mode'])) ? $payment->live_values['mode'] : ($payment->mode ?? 'live'))
                                 <div class="form-group" style="margin-bottom: 10px">
                                     <select class="js-example-responsive form-control" name="mode">
                                         <option value="live" {{$mode=='live'?'selected':''}}>{{translate('live')}}</option>
@@ -196,7 +189,7 @@
 
                                 @php($skip=['gateway','mode','status'])
 
-                                @foreach($payment->live_values as $key=>$value)
+                                @foreach((is_array($payment->live_values) ? $payment->live_values : []) as $key=>$value)
                                     @if(!in_array($key,$skip))
                                         @if($payment->key_name === 'paystack' && $key == 'callback_url')
                                             <div class="form-group" style="margin-bottom: 10px">
@@ -230,7 +223,7 @@
                                     <input type="text" class="form-control"
                                            name="gateway_title"
                                            placeholder="{{translate('payment_gateway_title')}}"
-                                           value="{{$additional_data != null ? $additional_data->gateway_title : ''}}" required>
+                                           value="{{!empty($additional_data['gateway_title']) ? $additional_data['gateway_title'] : ''}}" required>
                                 </div>
 
                                 <div class="form-group" style="margin-bottom: 10px">
