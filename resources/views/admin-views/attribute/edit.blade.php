@@ -25,13 +25,12 @@
                          style="text-align: {{Session::get('direction') === "rtl" ? 'right' : 'left'}};">
                         <form action="{{route('admin.attribute.update',[$attribute['id']])}}" method="post">
                             @csrf
-                            @php($language=\App\Model\BusinessSetting::where('type','pnc_language')->first())
-                            @php($language = $language->value ?? null)
-                            @php($default_lang = 'en')
-
-                            @php($default_lang = json_decode($language)[0])
+                            @php($pnc_language=\App\Model\BusinessSetting::where('type','pnc_language')->first())
+                            @php($languages = ($pnc_language && !empty($pnc_language->value)) ? json_decode($pnc_language->value, true) : ['en'])
+                            @php($languages = is_array($languages) && count($languages) > 0 ? $languages : ['en'])
+                            @php($default_lang = $languages[0])
                             <ul class="nav nav-tabs w-fit-content mb-4">
-                                @foreach(json_decode($language) as $lang)
+                                @foreach($languages as $lang)
                                     <li class="nav-item text-capitalize">
                                         <a class="nav-link lang_link {{$lang == $default_lang? 'active':''}}"
                                            href="#"
@@ -39,7 +38,7 @@
                                     </li>
                                 @endforeach
                             </ul>
-                            @foreach(json_decode($language) as $lang)
+                            @foreach($languages as $lang)
                                 <?php
                                 if (count($attribute['translations'])) {
                                     $translate = [];
