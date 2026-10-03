@@ -20,7 +20,7 @@
         <h2 class="text-center mb-3 headerTitle">{{translate('terms_and_Condition')}}</h2>
         <div class="card __card">
             <div class="card-body text-justify">
-                {!! $terms_condition['value'] !!}
+                {!! $terms_condition['value'] ?? '' !!}
             </div>
         </div>
     </div>

@@ -33,7 +33,7 @@
                         <div class="card-body">
                             <div class="form-group">
                                 <textarea class="form-control" id="editor"
-                                    name="value">{{$terms_condition->value}}</textarea>
+                                    name="value">{{$terms_condition->value ?? ''}}</textarea>
                             </div>
                             <div class="form-group">
                                 <input class="form-control btn--primary" type="submit" value="{{translate('submit')}}"

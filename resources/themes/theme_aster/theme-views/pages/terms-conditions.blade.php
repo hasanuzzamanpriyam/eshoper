@@ -25,7 +25,7 @@
     <div class="container">
         <div class="card my-4">
             <div class="card-body p-lg-4 text-dark page-paragraph">
-                {!!$terms_condition->value!!}
+                {!!$terms_condition->value ?? ''!!}
             </div>
         </div>
     </div>

@@ -19,7 +19,7 @@
     <div class="container for-container rtl __inlini-51">
         <h2 class="text-center mt-3 headerTitle">{{ translate('about_Our_Company')}}</h2>
         <div class="for-padding text-justify">
-            {!! $about_us['value'] !!}
+            {!! $about_us['value'] ?? '' !!}
         </div>
     </div>
 @endsection

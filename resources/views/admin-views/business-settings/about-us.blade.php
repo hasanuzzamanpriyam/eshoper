@@ -27,7 +27,7 @@
                         <div class="card-body">
                             <div class="form-group">
                                 <textarea name="about_us" id="editor" cols="30" rows="20"
-                                    class="form-control">{{$about_us->value}}</textarea>
+                                    class="form-control">{{$about_us->value ?? ''}}</textarea>
                             </div>
                             <div class="form-group mb-2">
                                 <input class="btn btn--primary btn-block" type="submit" name="btn"

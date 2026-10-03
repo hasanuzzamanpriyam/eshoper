@@ -7070,4 +7070,6 @@
   'website_is_under_maintenance.' => 'Website is under maintenance.',
   'please_come_back_later.' => 'Please come back later.',
   'admin_password_updated_successfully' => 'Admin password updated successfully',
+  'environment_variables_updated_successfully' => 'Environment variables updated successfully',
+  'profile_updated_successfully' => 'Profile updated successfully',
 );

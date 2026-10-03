@@ -38,7 +38,10 @@ class BusinessSettingsController extends Controller
         $validatedData = $data->validate([
             'about_us' => 'required',
         ]);
-        BusinessSetting::where('type', 'about_us')->update(['value' => $data->about_us]);
+        BusinessSetting::updateOrInsert(
+            ['type' => 'about_us'],
+            ['value' => $data->about_us, 'updated_at' => now()]
+        );
         Toastr::success(translate('about_us_updated_successfully'));
         return back();
     }
@@ -190,7 +193,10 @@ class BusinessSettingsController extends Controller
         $validatedData = $data->validate([
             'value' => 'required',
         ]);
-        BusinessSetting::where('type', 'terms_condition')->update(['value' => $data->value]);
+        BusinessSetting::updateOrInsert(
+            ['type' => 'terms_condition'],
+            ['value' => $data->value, 'updated_at' => now()]
+        );
         Toastr::success(translate('Terms_and_Condition_Updated_successfully'));
         return redirect()->back();
     }
@@ -206,7 +212,10 @@ class BusinessSettingsController extends Controller
         $validatedData = $data->validate([
             'value' => 'required',
         ]);
-        BusinessSetting::where('type', 'privacy_policy')->update(['value' => $data->value]);
+        BusinessSetting::updateOrInsert(
+            ['type' => 'privacy_policy'],
+            ['value' => $data->value, 'updated_at' => now()]
+        );
         Toastr::success(translate('Privacy_policy_Updated_successfully'));
         return redirect()->back();
     }

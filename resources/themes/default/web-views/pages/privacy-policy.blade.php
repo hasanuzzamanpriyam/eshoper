@@ -20,7 +20,7 @@
         <h2 class="text-center mb-3 headerTitle">{{translate('privacy_policy')}}</h2>
         <div class="card __card">
             <div class="card-body text-justify">
-                {!! $privacy_policy['value'] !!}
+                {!! $privacy_policy['value'] ?? '' !!}
             </div>
         </div>
     </div>

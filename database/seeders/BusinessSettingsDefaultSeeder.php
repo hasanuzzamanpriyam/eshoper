@@ -47,6 +47,8 @@ class BusinessSettingsDefaultSeeder extends Seeder
             'company_footer_logo' => 'def.png',
             'company_fav_icon' => 'def.png',
             'about_us' => 'Welcome to eShoper',
+            'terms_condition' => 'Terms and Conditions',
+            'privacy_policy' => 'Privacy Policy',
             'company_copyright_text' => 'Copyright © 2026 eShoper. All Rights Reserved.',
             'decimal_point_settings' => '2',
             'seller_registration' => '1',
