@@ -71,7 +71,7 @@
                                 `<p>{{translate('if_enabled,WhatsApp_chatting_option_will_be_available_in_the_system')}}</p>`,
                                 `<p>{{translate('if_disabled,_WhatsApp_chatting_option_will_be_hidden_from_the_system ')}}</p>`)"
 
-                                id="whatsapp_id" name="status" {{$whatsapp['status']==1?'checked':''}}>
+                                id="whatsapp_id" name="status" {{ (isset($whatsapp) && $whatsapp['status']==1)?'checked':'' }}>
                                 <span class="switcher_control"></span>
                             </label>
                         </div>

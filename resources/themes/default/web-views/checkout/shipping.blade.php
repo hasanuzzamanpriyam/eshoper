@@ -1109,7 +1109,7 @@
             });
 
             $.ajax({
-                url: "{{ route('thana-names', '') }}/" + distId,
+                url: "{{ url('thana-names') }}/" + distId,
                 type: 'GET',
                 success: function(response) {
                     //console.log('Success:', response);
