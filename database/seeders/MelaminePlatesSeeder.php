@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\Brand;
-use App\Models\Category;
-use App\Models\Attribute;
-use App\Models\Product;
+use App\Model\Brand;
+use App\Model\Category;
+use App\Model\Attribute;
+use App\Model\Product;
 use Illuminate\Database\Seeder;
 
 class MelaminePlatesSeeder extends Seeder
@@ -268,7 +268,7 @@ class MelaminePlatesSeeder extends Seeder
         }
 
         // --- Banners (optional) ---
-        $banner1 = \App\Models\Banner::firstOrCreate([
+        $banner1 = \App\Model\Banner::firstOrCreate([
             'photo' => 'banner-melamine-plates-hero.jpg',
             'banner_type' => 'hero',
             'theme' => 'default',
@@ -277,7 +277,7 @@ class MelaminePlatesSeeder extends Seeder
             'priority' => 1,
         ]);
 
-        $banner2 = \App\Models\Banner::firstOrCreate([
+        $banner2 = \App\Model\Banner::firstOrCreate([
             'photo' => 'banner-eco-event-tableware.jpg',
             'banner_type' => 'category',
             'theme' => 'default',
