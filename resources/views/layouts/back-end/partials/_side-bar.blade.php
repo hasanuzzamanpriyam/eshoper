@@ -631,18 +631,6 @@
                         @endif
                         @endif
 
-                        <!-- UI Themes Customizer -->
-                        <li class="nav-item {{Request::is('admin/business-settings/ui-themes*')?'active':''}}">
-                            <a class="js-navbar-vertical-aside-menu-link nav-link"
-                                href="{{route('admin.business-settings.ui-themes.index')}}"
-                                title="{{translate('ui_themes')}}">
-                                <i class="tio-palette nav-icon"></i>
-                                <span class="navbar-vertical-aside-mini-mode-hidden-elements text-truncate">
-                                    {{translate('ui_themes')}}
-                                </span>
-                            </a>
-                        </li>
-
                         <!-- end refund section -->
                         @if(\App\CPU\Helpers::module_permission_check('support_section'))
                         <li class="nav-item {{(Request::is('admin/support-ticket*') || Request::is('admin/contact*'))?'scroll-here':''}}">

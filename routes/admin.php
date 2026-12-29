@@ -533,13 +533,6 @@ Route::group(['namespace' => 'Admin', 'prefix' => 'admin', 'as' => 'admin.'], fu
                 });
             });
 
-            Route::group(['prefix' => 'ui-themes', 'as' => 'ui-themes.', 'middleware' => ['module:system_settings']], function () {
-                Route::get('/', 'UiThemeController@index')->name('index');
-                Route::post('update', 'UiThemeController@update')->name('update');
-                Route::post('apply-preset/{key}', 'UiThemeController@applyPreset')->name('apply-preset');
-                Route::post('reset', 'UiThemeController@reset')->name('reset');
-            });
-
             Route::group(['prefix' => 'order-settings', 'as' => 'order-settings.', 'middleware' => ['module:system_settings']], function () {
                 Route::get('index', 'OrderSettingsController@order_settings')->name('index');
                 Route::post('update-order-settings', 'OrderSettingsController@update_order_settings')->name('update-order-settings');
