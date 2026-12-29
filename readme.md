@@ -198,7 +198,3 @@ Before deploying to production:
 - **6valley Activation Keys:** `.env.example` includes `PURCHASE_CODE`, `BUYER_USERNAME`, and `SOFTWARE_ID` from the upstream 6valley base. Configure or clean these according to your deployment licensing.
 
 ---
-
-## License
-
-No explicit repository license file is present on GitHub (upstream Laravel `composer.json` lists `MIT`). Please add a `LICENSE` file if you plan to distribute or open-source this project.
