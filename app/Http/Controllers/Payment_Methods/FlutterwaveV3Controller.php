@@ -9,6 +9,7 @@ use App\Traits\Processor;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Http;
 
 class FlutterwaveV3Controller extends Controller
 {
@@ -54,8 +55,8 @@ class FlutterwaveV3Controller extends Controller
         }
         $payer = json_decode($data['payer_information']);
 
-        //* Prepare our rave request
-        $request = [
+        //* Prepare our flutterwave request
+        $flutterwave_request = [
             'tx_ref' => time(),
             'amount' => $data->payment_amount,
             'currency' => 'NGN',
@@ -74,31 +75,14 @@ class FlutterwaveV3Controller extends Controller
             ]
         ];
 
-        //http request
-        $curl = curl_init();
-        curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://api.flutterwave.com/v3/payments',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => json_encode($request),
-            CURLOPT_HTTPHEADER => array(
-                'Authorization: Bearer ' . $this->config_values->secret_key,
-                'Content-Type: application/json'
-            ),
-        ));
+        $response = Http::withHeaders([
+            'Authorization: Bearer ' . $this->config_values->secret_key,
+            'Content-Type: application/json'
+        ])->post('https://api.flutterwave.com/v3/payments', $flutterwave_request);
 
-        $response = curl_exec($curl);
-
-        curl_close($curl);
-
-        $res = json_decode($response);
-        if ($res->status == 'success') {
-            return redirect()->away($res->data->link);
+        $res = $response->json();
+        if (isset($res['status']) && $res['status'] == 'success') {
+            return redirect()->away($res['data']['link']);
         }
 
         return 'We can not process your payment';
@@ -108,28 +92,15 @@ class FlutterwaveV3Controller extends Controller
     {
         if ($request['status'] == 'successful') {
             $txid = $request['transaction_id'];
-            $curl = curl_init();
-            curl_setopt_array($curl, array(
-                CURLOPT_URL => "https://api.flutterwave.com/v3/transactions/{$txid}/verify",
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => "",
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => "GET",
-                CURLOPT_HTTPHEADER => array(
-                    "Content-Type: application/json",
-                    "Authorization: Bearer " . $this->config_values->secret_key,
-                ),
-            ));
-            $response = curl_exec($curl);
-            curl_close($curl);
+            $response = Http::withHeaders([
+                'Content-Type: application/json',
+                'Authorization: Bearer ' . $this->config_values->secret_key,
+            ])->get("https://api.flutterwave.com/v3/transactions/{$txid}/verify");
 
-            $res = json_decode($response);
-            if ($res->status) {
-                $amountPaid = $res->data->charged_amount;
-                $amountToPay = $res->data->meta->price;
+            $res = $response->json();
+            if (isset($res['status']) && $res['status']) {
+                $amountPaid = $res['data']['charged_amount'];
+                $amountToPay = $res['data']['meta']['price'];
                 if ($amountPaid >= $amountToPay) {
 
                     $this->payment::where(['id' => $request['payment_id']])->update([

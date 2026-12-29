@@ -13,7 +13,7 @@ class DatabaseSettingController extends Controller
     public function db_index()
     {
 
-        $tables = DB::connection()->getDoctrineSchemaManager()->listTableNames();
+        $tables = DB::connection()->getSchemaBuilder()->getTableListing();
         $filter_tables = array('admin_roles','admins','business_settings','colors','currencies',
                                 'failed_jobs','migrations','oauth_access_tokens','oauth_auth_codes',
                                 'oauth_clients','oauth_personal_access_clients','oauth_refresh_tokens',
