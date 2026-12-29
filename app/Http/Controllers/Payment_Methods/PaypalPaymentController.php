@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Http;
 
 class PaypalPaymentController extends Controller
 {
@@ -34,25 +35,17 @@ class PaypalPaymentController extends Controller
         $this->payment = $payment;
     }
 
-    public function token(){
-        $ch = curl_init();
+    private function token()
+    {
+        $response = Http::asForm()->post($this->base_url.'/v1/oauth2/token', [
+            'grant_type' => 'client_credentials',
+        ])->auth($this->config_values->client_id, $this->config_values->client_secret);
 
-        curl_setopt($ch, CURLOPT_URL, $this->base_url.'/v1/oauth2/token');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_POST, 1);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, "grant_type=client_credentials");
-        curl_setopt($ch, CURLOPT_USERPWD, $this->config_values->client_id . ':' . $this->config_values->client_secret);
-
-        $headers = array();
-        $headers[] = 'Content-Type: application/x-www-form-urlencoded';
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-        $accessToken = curl_exec($ch);
-        if (curl_errno($ch)) {
-            echo 'Error:' . curl_error($ch);
+        if ($response->failed()) {
+            return null;
         }
-        curl_close($ch);
-        return $accessToken;
+
+        return $response->json();
     }
 
     /**
@@ -81,9 +74,9 @@ class PaypalPaymentController extends Controller
             $business_name = "my_business";
         }
 
-        $accessToken = json_decode($this->token(),true);
+        $accessToken = $this->token();
 
-        if ( isset($accessToken['access_token'])) {
+        if (isset($accessToken['access_token'])) {
             $accessToken = $accessToken['access_token'];
             $payment_data = [];
             $payment_data['purchase_units'] = [
@@ -106,35 +99,28 @@ class PaypalPaymentController extends Controller
                 'return_url' => route('paypal.success',['payment_id' => $data->id]),
                 'cancel_url' => route('paypal.cancel',['payment_id' => $data->id])
             ];
-            $ch = curl_init();
 
-            curl_setopt($ch, CURLOPT_URL, $this->base_url.'/v2/checkout/orders');
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($ch, CURLOPT_POST, 1);
-            curl_setopt($ch, CURLOPT_POSTFIELDS,  json_encode($payment_data));
+            $response = Http::withToken($accessToken)
+                ->withHeaders([
+                    'Content-Type' => 'application/json',
+                    'Paypal-Request-Id' => Str::uuid(),
+                ])
+                ->post($this->base_url.'/v2/checkout/orders', $payment_data);
 
-            $headers = array();
-            $headers[] = 'Content-Type: application/json';
-            $headers[] = "Authorization: Bearer $accessToken";
-            $headers[] = "Paypal-Request-Id:".Str::uuid();
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-            $response = curl_exec($ch);
-            if (curl_errno($ch)) {
-                echo 'Error:' . curl_error($ch);
+            if ($response->failed()) {
+                return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
             }
-            curl_close($ch);
+
+            $response = $response->json();
+
+            $links = $response['links'];
+            return Redirect::away($links[1]->href);
+
+            return 0;
+
         }else{
             return response()->json($this->response_formatter(GATEWAYS_DEFAULT_204), 200);
         }
-;
-        $response = json_decode($response);
-
-        $links = $response->links;
-        return Redirect::away($links[1]->href);
-
-        return 0;
-
     }
 
     /**
@@ -151,31 +137,19 @@ class PaypalPaymentController extends Controller
      */
     public function success(Request $request)
     {
-
-        $accessToken = json_decode($this->token(),true);
+        $accessToken = $this->token();
         $accessToken = $accessToken['access_token'];
 
-        $ch = curl_init();
+        $result = Http::withToken($accessToken)
+            ->withHeaders([
+                'Content-Type' => 'application/json',
+                'Paypal-Request-Id' => Str::uuid(),
+            ])
+            ->post($this->base_url."/v2/checkout/orders/{$request->token}/capture");
 
-        curl_setopt($ch, CURLOPT_URL, $this->base_url."/v2/checkout/orders/{$request->token}/capture");
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        curl_setopt($ch, CURLOPT_POST, 1);
+        $response = $result->json();
 
-        $headers = array();
-        $headers[] = 'Content-Type: application/json';
-        $headers[] = "Authorization: Bearer  $accessToken";
-        $headers[] = 'Paypal-Request-Id:'.Str::uuid();
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-        $result = curl_exec($ch);
-        if (curl_errno($ch)) {
-            echo 'Error:' . curl_error($ch);
-        }
-        curl_close($ch);
-
-        $response = json_decode($result);
-
-        if($response->status === 'COMPLETED'){
+        if(isset($response->status) && $response->status === 'COMPLETED'){
             $this->payment::where(['id' => $request['payment_id']])->update([
                 'payment_method' => 'paypal',
                 'is_paid' => 1,
