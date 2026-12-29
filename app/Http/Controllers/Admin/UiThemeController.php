@@ -240,8 +240,8 @@ class UiThemeController extends Controller
 
         self::saveTheme($preset);
 
-        Toastr::success(translate('ui_theme_applied', ['preset' => $name]));
-        return response()->json(['status' => 'success', 'message' => translate('ui_theme_applied', ['preset' => $name])]);
+        Toastr::success(translate('ui_theme_applied'));
+        return response()->json(['status' => 'success', 'message' => translate('ui_theme_applied')]);
     }
 
     /**
@@ -272,12 +272,12 @@ class UiThemeController extends Controller
             $row->value = json_encode($data);
             $row->save();
         } else {
-            BusinessSetting::create([
-                'type' => 'ui_theme_settings',
-                'value' => json_encode($data),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            $new = new BusinessSetting();
+            $new->type = 'ui_theme_settings';
+            $new->value = json_encode($data);
+            $new->created_at = now();
+            $new->updated_at = now();
+            $new->save();
         }
 
         self::clearCache();
