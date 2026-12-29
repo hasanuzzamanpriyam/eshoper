@@ -112,6 +112,7 @@
         "sort-packages": true,
         "allow-plugins": {
             "composer/package-versions-deprecated": true,
+            "php-http/discovery": true,
             "wikimedia/composer-merge-plugin": true
         }
     },
