@@ -18,9 +18,9 @@ class SteadFastController extends Controller
 
     public function __construct()
     {
-        $this->apiKey = 'sctcmp7aiidcqlz4dqypuozwcz4uttcv';
-        $this->secretKey = '9zabieyfnhd8mnvl8ldpootl';
-        $this->baseUrl = 'https://portal.packzy.com/api/v1';
+        $this->apiKey = config('services.steadfast.api_key');
+        $this->secretKey = config('services.steadfast.secret_key');
+        $this->baseUrl = config('services.steadfast.base_url', 'https://portal.packzy.com/api/v1');
     }
 
 // steadfast get data

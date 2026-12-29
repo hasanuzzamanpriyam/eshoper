@@ -8,9 +8,7 @@ use App\Traits\Processor;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Validator;
-use MercadoPago\SDK;
-use MercadoPago\Payment;
-use MercadoPago\Payer;
+use Illuminate\Support\Facades\Http;
 
 class MercadoPagoController extends Controller
 {
@@ -53,29 +51,34 @@ class MercadoPagoController extends Controller
 
     public function make_payment(Request $request)
     {
-        SDK::setAccessToken($this->config->access_token);
-        $payment = new Payment();
-        $payment->transaction_amount = (float)$request['transactionAmount'];
-        $payment->token = $request['token'];
-        $payment->description = $request['description'];
-        $payment->installments = (int)$request['installments'];
-        $payment->payment_method_id = $request['paymentMethodId'];
-        $payment->issuer_id = (int)$request['issuer'];
+        $accessToken = $this->config->access_token;
 
-        $payer = new Payer();
-        $payer->email = $request['payer']['email'];
-        $payer->identification = array(
-            "type" => $request['payer']['identification']['type'],
-            "number" => $request['payer']['identification']['number']
-        );
-        $payment->payer = $payer;
-        $payment->save();
+        $paymentData = [
+            'transaction_amount' => (float)$request['transactionAmount'],
+            'token' => $request['token'],
+            'description' => $request['description'],
+            'installments' => (int)$request['installments'],
+            'payment_method_id' => $request['paymentMethodId'],
+            'issuer_id' => (int)$request['issuer'],
+            'payer' => [
+                'email' => $request['payer']['email'],
+                'identification' => [
+                    "type" => $request['payer']['identification']['type'],
+                    "number" => $request['payer']['identification']['number']
+                ]
+            ]
+        ];
 
-        if ($payment->status == 'approved') {
+        $response = Http::withToken($accessToken)
+            ->post('https://api.mercadopago.com/v1/payments', $paymentData);
+
+        $res = $response->json();
+
+        if (isset($res['status']) && $res['status'] == 'approved') {
             $this->paymentRequest::where(['id' => $request['payment_id']])->update([
                 'payment_method' => 'mercadopago',
                 'is_paid' => 1,
-                'transaction_id' => $payment->id,
+                'transaction_id' => $res['id'],
             ]);
             $data = $this->paymentRequest::where(['id' => $request['payment_id']])->first();
             if (isset($data) && function_exists($data->success_hook)) {
@@ -92,16 +95,11 @@ class MercadoPagoController extends Controller
 
     public function get_test_user(Request $request)
     {
-        $curl = curl_init();
-        curl_setopt($curl, CURLOPT_URL, "https://api.mercadopago.com/users/test_user");
-        curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, false);
-        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($curl, CURLOPT_POST, true);
-        curl_setopt($curl, CURLOPT_HTTPHEADER, array(
+        $response = Http::withHeaders([
             'Content-Type: application/json',
             'Authorization: Bearer ' . $this->config->access_token
-        ));
-        curl_setopt($curl, CURLOPT_POSTFIELDS, '{"site_id":"MLA"}');
-        $response = curl_exec($curl);
+        ])->post('https://api.mercadopago.com/users/test_user', [
+            'site_id' => 'MLA'
+        ]);
     }
 }
