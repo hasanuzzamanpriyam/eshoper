@@ -35,6 +35,7 @@
     {{-- light box --}}
     <link rel="stylesheet" href="{{asset('/css/lightbox.css')}}">
     @stack('css_or_js')
+    @include('layouts.partials._ui-theme-vars')
     <!-- <style>
         :root {
             --theameColor: #045cff;

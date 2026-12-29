@@ -45,6 +45,7 @@
     <link rel="stylesheet" href="{{asset('css/lightbox.css')}}">
     <link rel="stylesheet" href="{{asset('assets/back-end')}}/vendor/icon-set/style.css">
     @stack('css_or_js')
+    @include('layouts.partials._ui-theme-vars')
 
     <link rel="stylesheet" href="{{asset('assets/front-end')}}/css/home.css" />
     <link rel="stylesheet" href="{{asset('assets/front-end')}}/css/responsive1.css" />

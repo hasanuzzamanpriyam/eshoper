@@ -42,6 +42,7 @@
     <!-- ======= END MAIN STYLES ======= -->
 
     @stack('css_or_js')
+    @include('layouts.partials._ui-theme-vars')
 
     <!-- ======= CUSTOMIZE STYLES ======= -->
     <link rel="stylesheet" href="{{ theme_asset('assets/css/custom.css') }}"/>
