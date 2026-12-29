@@ -7,15 +7,15 @@ use App\Models\User;
 use App\Traits\Processor;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Unicodeveloper\Paystack\Facades\Paystack;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 
 class PaystackController extends Controller
 {
     use Processor;
 
+    private $config_values;
     private PaymentRequest $payment;
     private $user;
 
@@ -30,13 +30,7 @@ class PaystackController extends Controller
         }
 
         if ($values) {
-            $config = array(
-                'publicKey' => env('PAYSTACK_PUBLIC_KEY', $values->public_key),
-                'secretKey' => env('PAYSTACK_SECRET_KEY', $values->secret_key),
-                'paymentUrl' => env('PAYSTACK_PAYMENT_URL', 'https://api.paystack.co'),
-                'merchantEmail' => env('MERCHANT_EMAIL', $values->merchant_email),
-            );
-            Config::set('paystack', $config);
+            $this->config_values = $values;
         }
 
         $this->payment = $payment;
@@ -60,33 +54,69 @@ class PaystackController extends Controller
 
         $payer = json_decode($data['payer_information']);
 
-        $reference = Paystack::genTranxRef();
+        $reference = 'PAY-' . strtoupper(Str::random(12));
 
         return view('payment.paystack', compact('data', 'payer', 'reference'));
     }
 
     public function redirectToGateway(Request $request)
     {
-        return Paystack::getAuthorizationUrl()->redirectNow();
+        $email = $request->input('email');
+        $amount = $request->input('amount');
+        $reference = $request->input('reference');
+        $callbackUrl = route('paystack.callback');
+
+        $response = Http::withHeaders([
+            'Authorization: Bearer ' . $this->config_values->secret_key,
+            'Content-Type: application/json'
+        ])->post('https://api.paystack.co/transaction/initialize', [
+            'email' => $email,
+            'amount' => $amount,
+            'reference' => $reference,
+            'callback_url' => $callbackUrl,
+        ]);
+
+        $res = $response->json();
+
+        if (isset($res['status']) && $res['status'] == true && isset($res['data']['authorization_url'])) {
+            return redirect()->away($res['data']['authorization_url']);
+        }
+
+        return 'We can not process your payment';
     }
 
     public function handleGatewayCallback(Request $request)
     {
-        $paymentDetails = Paystack::getPaymentData();
-        if ($paymentDetails['status'] == true) {
-            $this->payment::where(['attribute_id' => $paymentDetails['data']['orderID']])->update([
+        $reference = $request->input('trxref');
+
+        if (!$reference) {
+            $payment_data = $this->payment::where(['id' => $request['payment_id']])->first();
+            if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
+                call_user_func($payment_data->failure_hook, $payment_data);
+            }
+            return $this->payment_response($payment_data, 'fail');
+        }
+
+        $response = Http::withHeaders([
+            'Authorization: Bearer ' . $this->config_values->secret_key,
+        ])->get("https://api.paystack.co/transaction/verify/{$reference}");
+
+        $res = $response->json();
+
+        if (isset($res['status']) && $res['status'] == true && isset($res['data']['status']) && $res['data']['status'] == 'success') {
+            $this->payment::where(['attribute_id' => $res['data']['reference']])->update([
                 'payment_method' => 'paystack',
                 'is_paid' => 1,
-                'transaction_id' => $request['trxref'],
+                'transaction_id' => $reference,
             ]);
-            $data = $this->payment::where(['attribute_id' => $paymentDetails['data']['orderID']])->first();
+            $data = $this->payment::where(['attribute_id' => $res['data']['reference']])->first();
             if (isset($data) && function_exists($data->success_hook)) {
                 call_user_func($data->success_hook, $data);
             }
             return $this->payment_response($data, 'success');
         }
 
-        $payment_data = $this->payment::where(['attribute_id' => $paymentDetails['data']['orderID']])->first();
+        $payment_data = $this->payment::where(['attribute_id' => $reference])->first();
         if (isset($payment_data) && function_exists($payment_data->failure_hook)) {
             call_user_func($payment_data->failure_hook, $payment_data);
         }

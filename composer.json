@@ -18,13 +18,13 @@
         "aws/aws-sdk-php": "^3.209",
         "brian2694/laravel-toastr": "^5.56",
         "ckeditor/ckeditor": "4.25.1",
-        "doctrine/dbal": "^3.6",
+        "doctrine/dbal": "^3.7",
         "gregwar/captcha": "^1.1",
         "guzzlehttp/guzzle": "^7.0.1",
         "barryvdh/laravel-dompdf": "^3.0",
         "intervention/image": "^2.7",
         "iyzico/iyzipay-php": "^2.0",
-        "laravel/framework": "^11.0",
+        "laravel/framework": "^12.0",
         "laravel/passport": "^13.0",
         "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.2",
@@ -35,9 +35,9 @@
         "maatwebsite/excel": "^3.1",
         "madnest/madzipper": "^1.1",
         "mercadopago/dx-php": "^2.4",
-        "milon/barcode": "^11.0",
+        "milon/barcode": "^12.0",
         "mpdf/mpdf": "^8.0",
-        "nwidart/laravel-modules": "^11.0",
+        "nwidart/laravel-modules": "^12.0",
         "phpoffice/phpspreadsheet": "^1.29",
         "rap2hpoutre/fast-excel": "^5.0",
         "razorpay/razorpay": "^2.8",
@@ -46,7 +46,6 @@
         "stripe/stripe-php": "^10.10",
         "symfony/translation": "^6.4",
         "twilio/sdk": "^6.39",
-        "unicodeveloper/laravel-paystack": "^1.0",
         "xendit/xendit-php": "^2.19"
     },
     "require-dev": {
@@ -56,7 +55,7 @@
         "laravel/sail": "^1.0.1",
         "mockery/mockery": "^1.4.4",
         "nunomaduro/collision": "^8.0",
-        "phpunit/phpunit": "^10.5|^11.0"
+        "phpunit/phpunit": "^11.0"
     },
     "autoload": {
         "files": [
