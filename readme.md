@@ -1,6 +1,6 @@
 # eShoper
 
-A customized multi-vendor e-commerce platform built on **Laravel 8** (derived from **6valley**) with full web storefronts, admin and seller dashboards, delivery-man workflows, POS, REST APIs (v1–v4), and Bangladesh-focused payment and courier integrations.
+A customized multi-vendor e-commerce platform built on **Laravel 13** (derived from **6valley**) with full web storefronts, admin and seller dashboards, delivery-man workflows, POS, REST APIs (v1–v4), and Bangladesh-focused payment and courier integrations.
 
 > **Timezone & Locale Defaults:** Configured for `Asia/Dhaka` (`en` locale) with support for multi-language translations via `api_lang` middleware and dynamic translation helpers.
 
@@ -32,7 +32,7 @@ A customized multi-vendor e-commerce platform built on **Laravel 8** (derived fr
 
 | Layer | Technology |
 | :--- | :--- |
-| **Backend Framework** | Laravel `^8.65` (PHP `8.0` / `^8.1`) |
+| **Backend Framework** | Laravel `^13.0` (PHP `8.2+`) |
 | **Frontend Build** | Laravel Mix `^5.0.1`, Bootstrap `^4.0`, jQuery `^3.2`, Vue `^2.5.17`, Sass |
 | **Templating** | Blade (`default` and `theme_aster` themes) |
 | **Auth & API** | Laravel Passport `^10.2`, Laravel Sanctum `^2.11`, Laravel Socialite `^5.2` |
@@ -64,7 +64,7 @@ eshoper/
 │   └── Traits/                      # Shared traits (e.g., Processor for payment configs)
 ├── config/                          # Laravel & third-party configs (sslcommerz, shiprocket, paypal, razor, etc.)
 ├── database/
-│   └── seeders/                     # AdminLogin, PaymentGateways, BusinessSettingsDefault, BlogRbac, OrderManager, Nagad, PayTic
+│   └── seeders/                     # AdminLogin, PaymentGateways, BusinessSettingsDefault, BlogRbac, OrderManager, MelaminePlates, Nagad, PayTic
 ├── installation/                    # Installer/updater route snippets and backups
 ├── resources/
 │   └── themes/                      # Storefront themes: default, theme_aster
@@ -99,7 +99,7 @@ All API routes apply the `api_lang` middleware for localized responses.
 
 ## Requirements
 
-- **PHP:** `8.0` or `8.1`
+- **PHP:** `8.2` or higher
 - **PHP Extensions:** `curl`, `intl`, `json`, `mysqli`, `openssl`, `zip`, `gd` (plus standard Laravel extensions: `mbstring`, `pdo_mysql`, `xml`, `bcmath`, `fileinfo`)
 - **Composer:** 2.x
 - **Database:** MySQL 5.7+ / MariaDB 10.3+
@@ -151,6 +151,7 @@ All API routes apply the `api_lang` middleware for localized responses.
    - `BusinessSettingsDefaultSeeder`
    - `BlogRbacSeeder`
    - `OrderManagerSeeder`
+    - `MelaminePlatesSeeder`
 
    Optional gateway seeders you can run individually if needed:
    ```bash
