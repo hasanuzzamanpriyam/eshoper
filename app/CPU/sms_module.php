@@ -5,7 +5,6 @@ namespace App\CPU;
 use App\Model\BusinessSetting;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
-use Nexmo\Laravel\Facade\Nexmo;
 use Twilio\Rest\Client;
 
 class SMS_module
@@ -71,26 +70,27 @@ class SMS_module
 
     public static function nexmo($receiver, $otp)
     {
-        $sms_nexmo = self::get_settings('nexmo');
+        $config = self::get_settings('nexmo');
         $response = 'error';
-        if (isset($sms_nexmo) && $sms_nexmo['status'] == 1) {
-            $message = str_replace("#OTP#", $otp, $sms_nexmo['otp_template']);
+        if (isset($config) && $config['status'] == 1) {
+            $message = str_replace("#OTP#", $otp, $config['otp_template']);
             try {
-                $config = [
-                    'api_key' => $sms_nexmo['api_key'],
-                    'api_secret' => $sms_nexmo['api_secret'],
-                    'signature_secret' => '',
-                    'private_key' => '',
-                    'application_id' => '',
-                    'app' => ['name' => '', 'version' => ''],
-                    'http_client' => ''
-                ];
-                Config::set('nexmo', $config);
-                Nexmo::message()->send([
-                    'to' => $receiver,
-                    'from' => $sms_nexmo['from'],
-                    'text' => $message
-                ]);
+                $ch = curl_init();
+
+                curl_setopt($ch, CURLOPT_URL, 'https://rest.nexmo.com/sms/json');
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+                curl_setopt($ch, CURLOPT_POST, 1);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, "from=".$config['from']."&text=".$message."&to=".$receiver."&api_key=".$config['api_key']."&api_secret=".$config['api_secret']);
+
+                $headers = array();
+                $headers[] = 'Content-Type: application/x-www-form-urlencoded';
+                curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+                $result = curl_exec($ch);
+                if (curl_errno($ch)) {
+                    echo 'Error:' . curl_error($ch);
+                }
+                curl_close($ch);
                 $response = 'success';
             } catch (\Exception $exception) {
                 $response = 'error';
